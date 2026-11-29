@@ -26,15 +26,16 @@ namespace rl_tools::nn{
      This Capability system allows the switching of models for e.g. checkpointing: We are training a full model with gradients, and optimizers state then convert it to a forward only model (just the parameters) and save it as a checkpoint.
     */
     namespace capability{
-        template <bool T_DYNAMIC_ALLOCATION=true, bool T_CONST=false>
+        // T_PARAMETER_TYPE: Plain (float) by default; nn::parameters::QuantizedW8A32 selects int8 weights + per-row scales
+        template <bool T_DYNAMIC_ALLOCATION=true, bool T_CONST=false, typename T_PARAMETER_TYPE=nn::parameters::Plain>
         struct Forward{
             static constexpr LayerCapability TAG = LayerCapability::Forward;
-            using PARAMETER_TYPE = nn::parameters::Plain;
+            using PARAMETER_TYPE = T_PARAMETER_TYPE;
             static constexpr auto BATCH_SIZE = 1;
             static constexpr bool DYNAMIC_ALLOCATION = T_DYNAMIC_ALLOCATION;
             static constexpr bool CONST = T_CONST;
             template <bool TT_DYNAMIC_ALLOCATION=true, bool TT_CONST=false>
-            using CHANGE_PARAMETERS = Forward<TT_DYNAMIC_ALLOCATION, TT_CONST>;
+            using CHANGE_PARAMETERS = Forward<TT_DYNAMIC_ALLOCATION, TT_CONST, PARAMETER_TYPE>;
         };
         template <bool T_DYNAMIC_ALLOCATION=true, bool T_CONST=false>
         struct Backward{
